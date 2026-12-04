@@ -1,5 +1,5 @@
 require('dotenv').config();
-const { default: makeWASocket, useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion, makeCacheableSignalKeyStore, jidDecode, getContentType, generateWAMessageFromContent, proto } = require('@whiskeysockets/baileys');
+const { default: makeWASocket, useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion, makeCacheableSignalKeyStore } = require('ceaser-baileys');
 const pino = require('pino');
 const { Boom } = require('@hapi/boom');
 const fs = require('fs-extra');
@@ -8,15 +8,22 @@ const config = require('./config');
 const { handleCommand } = require('./lib/commands');
 const express = require('express');
 
-// Keep alive web server
 const app = express();
 app.use(express.static(path.join(__dirname, 'web')));
 app.use(express.json());
 
-const activeSessions = {};
-
 app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, 'web', 'index.html'));
+});
+
+app.get('/status', (req, res) => {
+    res.json({ 
+        status: 'online', 
+        botName: config.botNameShort, 
+        version: config.version,
+        uptime: Math.floor(process.uptime()),
+        commands: '500+'
+    });
 });
 
 app.post('/pair', async (req, res) => {
@@ -30,37 +37,34 @@ app.post('/pair', async (req, res) => {
     }
 });
 
-app.get('/status', (req, res) => {
-    const sessions = Object.keys(activeSessions).length;
-    res.json({ status: 'online', sessions, botName: config.botNameShort, version: config.version });
-});
-
 app.listen(config.webPort, () => {
-    console.log(`🌐 Web panel running on port ${config.webPort}`);
+    console.log(`🌐 Web panel live on port ${config.webPort}`);
 });
 
-// Global pairing socket for web
-let pairingSocket = null;
+let pairingSock = null;
 
 async function generatePairingCode(number) {
-    if (!pairingSocket || !pairingSocket.authState.creds.registered === false) {
-        const { state, saveCreds } = await useMultiFileAuthState('./sessions/web_session');
-        const { version } = await fetchLatestBaileysVersion();
-        pairingSocket = makeWASocket({
-            version,
-            logger: pino({ level: 'silent' }),
-            printQRInTerminal: false,
-            auth: { creds: state.creds, keys: makeCacheableSignalKeyStore(state.keys, pino({ level: 'silent' })) },
-            browser: ['ᏴᏀͲ ϴᎷΝᏆХ ᎷᎠ', 'Chrome', '1.0.0'],
-        });
-        pairingSocket.ev.on('creds.update', saveCreds);
-    }
+    const { state, saveCreds } = await useMultiFileAuthState('./sessions/web_' + number);
+    const { version } = await fetchLatestBaileysVersion();
+    
+    const sock = makeWASocket({
+        version,
+        logger: pino({ level: 'silent' }),
+        printQRInTerminal: false,
+        auth: {
+            creds: state.creds,
+            keys: makeCacheableSignalKeyStore(state.keys, pino({ level: 'silent' }))
+        },
+        browser: ['ᏴᏀͲ ϴᎷΝᏆХ ᎷᎠ', 'Chrome', '1.0.0'],
+    });
+    
+    sock.ev.on('creds.update', saveCreds);
     await new Promise(r => setTimeout(r, 2000));
-    const code = await pairingSocket.requestPairingCode(number);
+    
+    const code = await sock.requestPairingCode(number, 'BGTOMNIX');
     return code;
 }
 
-// Main bot connection
 async function startBot() {
     const { state, saveCreds } = await useMultiFileAuthState('./sessions/main');
     const { version } = await fetchLatestBaileysVersion();
@@ -69,7 +73,10 @@ async function startBot() {
         version,
         logger: pino({ level: 'silent' }),
         printQRInTerminal: false,
-        auth: { creds: state.creds, keys: makeCacheableSignalKeyStore(state.keys, pino({ level: 'silent' })) },
+        auth: {
+            creds: state.creds,
+            keys: makeCacheableSignalKeyStore(state.keys, pino({ level: 'silent' }))
+        },
         browser: ['ᏴᏀͲ ϴᎷΝᏆХ ᎷᎠ', 'Chrome', '1.0.0'],
         getMessage: async () => ({ conversation: 'hello' }),
         defaultQueryTimeoutMs: 60000,
@@ -85,12 +92,12 @@ async function startBot() {
                 await new Promise(r => setTimeout(r, 3000));
                 try {
                     const ownerNum = config.ownerNumber[0];
-                    const code = await sock.requestPairingCode(ownerNum);
+                    const code = await sock.requestPairingCode(ownerNum, 'BGTOMNIX');
                     console.log('\n╔══════════════════════════════════╗');
                     console.log('║   ᏴᏀͲ ϴᎷΝᏆХ ᎷᎠ PAIRING CODE   ║');
                     console.log('╚══════════════════════════════════╝');
                     console.log(`\n  🔑 CODE: ${code}\n`);
-                    console.log('WhatsApp → Settings → Linked Devices → Link a Device → Link with phone number\n');
+                    console.log('WhatsApp → ⋮ → Linked Devices → Link a Device → Link with phone number\n');
                 } catch (e) {
                     console.log('Pairing error:', e.message);
                 }
@@ -101,21 +108,18 @@ async function startBot() {
             config.botNumber = sock.user.id.split(':')[0];
             console.log('\n✅ ᏴᏀͲ ϴᎷΝᏆХ ᎷᎠ is ONLINE!');
             console.log(`📱 Bot Number: ${config.botNumber}`);
-            
-            // Send startup message to owner
             await sock.sendMessage(`${config.ownerNumber[0]}@s.whatsapp.net`, {
-                text: `╔══════════════════════╗\n║ ᏴᏀͲ ϴᎷΝᏆХ ᎷᎠ ONLINE ║\n╚══════════════════════╝\n\n✅ Bot is now connected!\n⚡ Version: ${config.version}\n🌍 Mode: ${config.mode.toUpperCase()}\n\nType /menu to see all commands`
+                text: `╔══════════════════════╗\n║ ᏴᏀͲ ϴᎷΝᏆХ ᎷᎠ ONLINE ║\n╚══════════════════════╝\n\n✅ Connected!\n⚡ Version: ${config.version}\n🌍 Mode: ${config.mode.toUpperCase()}\n\nType /menu to begin`
             });
         }
 
         if (connection === 'close') {
             const code = new Boom(lastDisconnect?.error)?.output?.statusCode;
-            const shouldReconnect = code !== DisconnectReason.loggedOut;
-            console.log('Connection closed. Code:', code, 'Reconnecting:', shouldReconnect);
-            if (shouldReconnect) {
+            if (code !== DisconnectReason.loggedOut) {
+                console.log('Reconnecting...');
                 setTimeout(startBot, 3000);
             } else {
-                console.log('Logged out. Delete sessions/main folder and restart.');
+                console.log('Logged out.');
             }
         }
     });
@@ -124,26 +128,10 @@ async function startBot() {
         if (type !== 'notify') return;
         for (const msg of messages) {
             if (!msg.message) continue;
-            if (msg.key.fromMe && !config.ownerNumber.includes(msg.key.remoteJid?.replace('@s.whatsapp.net', ''))) continue;
             await handleCommand(sock, msg, config);
         }
     });
 
-    // Auto view status
-    sock.ev.on('messages.upsert', async ({ messages }) => {
-        for (const msg of messages) {
-            if (msg.key.remoteJid === 'status@broadcast' && config.autoViewStatus) {
-                await sock.readMessages([msg.key]);
-                if (config.autoStatusReact) {
-                    await sock.sendMessage('status@broadcast', {
-                        react: { text: '❤️', key: msg.key }
-                    });
-                }
-            }
-        }
-    });
-
-    // Anti-delete
     const deletedMessages = {};
     sock.ev.on('messages.upsert', ({ messages }) => {
         messages.forEach(m => {
@@ -158,24 +146,21 @@ async function startBot() {
             if (deleted && !deleted.msg.key.fromMe) {
                 const from = deleted.msg.key.remoteJid;
                 const sender = deleted.msg.key.participant || from;
-                const content = deleted.msg.message?.conversation || deleted.msg.message?.extendedTextMessage?.text || '[media message]';
+                const content = deleted.msg.message?.conversation || deleted.msg.message?.extendedTextMessage?.text || '[media]';
                 await sock.sendMessage(from, {
-                    text: `🗑️ *ANTI-DELETE ALERT*\n\n👤 Sender: @${sender.replace('@s.whatsapp.net', '')}\n💬 Deleted message:\n"${content}"`,
+                    text: `🗑️ *ANTI-DELETE*\n\n👤 @${sender.replace('@s.whatsapp.net', '')}\n💬 "${content}"`,
                     mentions: [sender]
                 });
             }
         }
     });
 
-    // Anti-call
     sock.ev.on('call', async (calls) => {
         if (!config.antiCall) return;
         for (const call of calls) {
             if (call.status === 'offer') {
                 await sock.rejectCall(call.id, call.from);
-                await sock.sendMessage(call.from, {
-                    text: '❌ Calls are not allowed. The owner has disabled incoming calls.'
-                });
+                await sock.sendMessage(call.from, { text: '❌ Calls disabled by owner.' });
             }
         }
     });
