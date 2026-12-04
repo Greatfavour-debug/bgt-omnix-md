@@ -2,7 +2,6 @@ require('dotenv').config();
 const { default: makeWASocket, useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion, makeCacheableSignalKeyStore } = require('ceaser-baileys');
 const pino = require('pino');
 const { Boom } = require('@hapi/boom');
-const fs = require('fs-extra');
 const path = require('path');
 const config = require('./config');
 const { handleCommand } = require('./lib/commands');
@@ -17,51 +16,36 @@ app.get('/', (req, res) => {
 });
 
 app.get('/status', (req, res) => {
-    res.json({ 
-        status: 'online', 
-        botName: config.botNameShort, 
-        version: config.version,
-        uptime: Math.floor(process.uptime())
-    });
+    res.json({ status: 'online', botName: config.botNameShort, version: config.version });
 });
 
 app.post('/pair', async (req, res) => {
     const { number } = req.body;
     if (!number) return res.json({ success: false, error: 'No number provided' });
     try {
-        const code = await generatePairingCode(number.replace(/[^0-9]/g, ''));
+        const { state, saveCreds } = await useMultiFileAuthState('./sessions/web_' + number);
+        const { version } = await fetchLatestBaileysVersion();
+        
+        const sock = makeWASocket({
+            version,
+            logger: pino({ level: 'silent' }),
+            printQRInTerminal: false,
+            auth: { creds: state.creds, keys: makeCacheableSignalKeyStore(state.keys, pino({ level: 'silent' })) },
+            browser: ['BGT OMNIX MD', 'Chrome', '1.0.0'],
+        });
+        
+        sock.ev.on('creds.update', saveCreds);
+        await new Promise(r => setTimeout(r, 2500));
+        
+        // STANDARD PAIRING CODE (NO CUSTOM STRING)
+        const code = await sock.requestPairingCode(number.replace(/[^0-9]/g, ''));
         res.json({ success: true, code });
     } catch (e) {
         res.json({ success: false, error: e.message });
     }
 });
 
-app.listen(config.webPort, () => {
-    console.log(`🌐 Web panel live on port ${config.webPort}`);
-});
-
-async function generatePairingCode(number) {
-    const { state, saveCreds } = await useMultiFileAuthState('./sessions/web_' + number);
-    const { version } = await fetchLatestBaileysVersion();
-    
-    const sock = makeWASocket({
-        version,
-        logger: pino({ level: 'silent' }),
-        printQRInTerminal: false,
-        auth: {
-            creds: state.creds,
-            keys: makeCacheableSignalKeyStore(state.keys, pino({ level: 'silent' }))
-        },
-        browser: ['BGT OMNIX MD', 'Chrome', '1.0.0'],
-    });
-    
-    sock.ev.on('creds.update', saveCreds);
-    await new Promise(r => setTimeout(r, 2000));
-    
-    // THIS INJECTS YOUR CUSTOM CODE
-    const code = await sock.requestPairingCode(number, 'BGTOMNIX');
-    return code;
-}
+app.listen(config.webPort, () => console.log(`🌐 Web panel live`));
 
 async function startBot() {
     const { state, saveCreds } = await useMultiFileAuthState('./sessions/main');
@@ -71,42 +55,27 @@ async function startBot() {
         version,
         logger: pino({ level: 'silent' }),
         printQRInTerminal: false,
-        auth: {
-            creds: state.creds,
-            keys: makeCacheableSignalKeyStore(state.keys, pino({ level: 'silent' }))
-        },
+        auth: { creds: state.creds, keys: makeCacheableSignalKeyStore(state.keys, pino({ level: 'silent' })) },
         browser: ['BGT OMNIX MD', 'Chrome', '1.0.0'],
         getMessage: async () => ({ conversation: 'hello' }),
-        defaultQueryTimeoutMs: 60000,
     });
 
     sock.ev.on('creds.update', saveCreds);
 
     sock.ev.on('connection.update', async (update) => {
         const { connection, lastDisconnect } = update;
-
-        if (connection === 'connecting') {
-            if (!sock.authState.creds.registered) {
-                await new Promise(r => setTimeout(r, 3000));
-                try {
-                    const ownerNum = config.ownerNumber[0];
-                    const code = await sock.requestPairingCode(ownerNum, 'BGTOMNIX');
-                    console.log(`\n  🔑 PAIRING CODE: ${code}\n`);
-                } catch (e) {}
-            }
+        if (connection === 'connecting' && !sock.authState.creds.registered) {
+            await new Promise(r => setTimeout(r, 3000));
+            try {
+                const code = await sock.requestPairingCode(config.ownerNumber[0]);
+                console.log(`\n  🔑 PAIRING CODE: ${code}\n`);
+            } catch (e) {}
         }
-
         if (connection === 'open') {
-            config.botNumber = sock.user.id.split(':')[0];
             console.log('\n✅ BGT OMNIX MD is ONLINE!');
-            await sock.sendMessage(`${config.ownerNumber[0]}@s.whatsapp.net`, {
-                text: `✅ *BGT OMNIX MD Connected!*\n\nType /menu to begin.`
-            });
         }
-
         if (connection === 'close') {
-            const code = new Boom(lastDisconnect?.error)?.output?.statusCode;
-            if (code !== DisconnectReason.loggedOut) {
+            if (new Boom(lastDisconnect?.error)?.output?.statusCode !== DisconnectReason.loggedOut) {
                 setTimeout(startBot, 3000);
             }
         }
