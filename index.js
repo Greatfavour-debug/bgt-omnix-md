@@ -21,8 +21,7 @@ app.get('/status', (req, res) => {
         status: 'online', 
         botName: config.botNameShort, 
         version: config.version,
-        uptime: Math.floor(process.uptime()),
-        commands: '500+'
+        uptime: Math.floor(process.uptime())
     });
 });
 
@@ -41,8 +40,6 @@ app.listen(config.webPort, () => {
     console.log(`🌐 Web panel live on port ${config.webPort}`);
 });
 
-let pairingSock = null;
-
 async function generatePairingCode(number) {
     const { state, saveCreds } = await useMultiFileAuthState('./sessions/web_' + number);
     const { version } = await fetchLatestBaileysVersion();
@@ -55,12 +52,13 @@ async function generatePairingCode(number) {
             creds: state.creds,
             keys: makeCacheableSignalKeyStore(state.keys, pino({ level: 'silent' }))
         },
-        browser: ['ᏴᏀͲ ϴᎷΝᏆХ ᎷᎠ', 'Chrome', '1.0.0'],
+        browser: ['BGT OMNIX MD', 'Chrome', '1.0.0'],
     });
     
     sock.ev.on('creds.update', saveCreds);
     await new Promise(r => setTimeout(r, 2000));
     
+    // THIS INJECTS YOUR CUSTOM CODE
     const code = await sock.requestPairingCode(number, 'BGTOMNIX');
     return code;
 }
@@ -77,7 +75,7 @@ async function startBot() {
             creds: state.creds,
             keys: makeCacheableSignalKeyStore(state.keys, pino({ level: 'silent' }))
         },
-        browser: ['ᏴᏀͲ ϴᎷΝᏆХ ᎷᎠ', 'Chrome', '1.0.0'],
+        browser: ['BGT OMNIX MD', 'Chrome', '1.0.0'],
         getMessage: async () => ({ conversation: 'hello' }),
         defaultQueryTimeoutMs: 60000,
     });
@@ -93,33 +91,23 @@ async function startBot() {
                 try {
                     const ownerNum = config.ownerNumber[0];
                     const code = await sock.requestPairingCode(ownerNum, 'BGTOMNIX');
-                    console.log('\n╔══════════════════════════════════╗');
-                    console.log('║   ᏴᏀͲ ϴᎷΝᏆХ ᎷᎠ PAIRING CODE   ║');
-                    console.log('╚══════════════════════════════════╝');
-                    console.log(`\n  🔑 CODE: ${code}\n`);
-                    console.log('WhatsApp → ⋮ → Linked Devices → Link a Device → Link with phone number\n');
-                } catch (e) {
-                    console.log('Pairing error:', e.message);
-                }
+                    console.log(`\n  🔑 PAIRING CODE: ${code}\n`);
+                } catch (e) {}
             }
         }
 
         if (connection === 'open') {
             config.botNumber = sock.user.id.split(':')[0];
-            console.log('\n✅ ᏴᏀͲ ϴᎷΝᏆХ ᎷᎠ is ONLINE!');
-            console.log(`📱 Bot Number: ${config.botNumber}`);
+            console.log('\n✅ BGT OMNIX MD is ONLINE!');
             await sock.sendMessage(`${config.ownerNumber[0]}@s.whatsapp.net`, {
-                text: `╔══════════════════════╗\n║ ᏴᏀͲ ϴᎷΝᏆХ ᎷᎠ ONLINE ║\n╚══════════════════════╝\n\n✅ Connected!\n⚡ Version: ${config.version}\n🌍 Mode: ${config.mode.toUpperCase()}\n\nType /menu to begin`
+                text: `✅ *BGT OMNIX MD Connected!*\n\nType /menu to begin.`
             });
         }
 
         if (connection === 'close') {
             const code = new Boom(lastDisconnect?.error)?.output?.statusCode;
             if (code !== DisconnectReason.loggedOut) {
-                console.log('Reconnecting...');
                 setTimeout(startBot, 3000);
-            } else {
-                console.log('Logged out.');
             }
         }
     });
@@ -131,41 +119,6 @@ async function startBot() {
             await handleCommand(sock, msg, config);
         }
     });
-
-    const deletedMessages = {};
-    sock.ev.on('messages.upsert', ({ messages }) => {
-        messages.forEach(m => {
-            if (m.message) deletedMessages[m.key.id] = { msg: m, time: Date.now() };
-        });
-    });
-
-    sock.ev.on('messages.delete', async ({ keys }) => {
-        if (!config.antiDelete) return;
-        for (const key of keys) {
-            const deleted = deletedMessages[key.id];
-            if (deleted && !deleted.msg.key.fromMe) {
-                const from = deleted.msg.key.remoteJid;
-                const sender = deleted.msg.key.participant || from;
-                const content = deleted.msg.message?.conversation || deleted.msg.message?.extendedTextMessage?.text || '[media]';
-                await sock.sendMessage(from, {
-                    text: `🗑️ *ANTI-DELETE*\n\n👤 @${sender.replace('@s.whatsapp.net', '')}\n💬 "${content}"`,
-                    mentions: [sender]
-                });
-            }
-        }
-    });
-
-    sock.ev.on('call', async (calls) => {
-        if (!config.antiCall) return;
-        for (const call of calls) {
-            if (call.status === 'offer') {
-                await sock.rejectCall(call.id, call.from);
-                await sock.sendMessage(call.from, { text: '❌ Calls disabled by owner.' });
-            }
-        }
-    });
-
-    return sock;
 }
 
 startBot().catch(console.error);
