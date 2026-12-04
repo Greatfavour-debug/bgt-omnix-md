@@ -2,429 +2,437 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>ᏴᏀͲ ϴᎷΝᏆХ ᎷᎠ — Pairing Console</title>
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  :root {
-    --bg: #0a0a0f;
-    --surface: #111118;
-    --border: #1e1e2e;
-    --accent: #7c3aed;
-    --accent2: #06b6d4;
-    --text: #e2e8f0;
-    --muted: #64748b;
-    --success: #10b981;
-    --glow: 0 0 20px rgba(124, 58, 237, 0.3);
-  }
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'Segoe UI', system-ui, sans-serif;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 20px;
-    background-image: radial-gradient(ellipse at 20% 50%, rgba(124,58,237,0.08) 0%, transparent 50%), radial-gradient(ellipse at 80% 20%, rgba(6,182,212,0.08) 0%, transparent 50%);
-  }
-  .status-bar {
-    width: 100%;
-    max-width: 800px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 12px 20px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 100px;
-    margin-bottom: 40px;
-  }
-  .status-dot {
-    width: 8px; height: 8px;
-    background: var(--success);
-    border-radius: 50%;
-    animation: pulse 2s infinite;
-    display: inline-block;
-    margin-right: 6px;
-  }
-  @keyframes pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.3; }
-  }
-  .hero {
-    text-align: center;
-    margin-bottom: 60px;
-  }
-  .hero-title {
-    font-size: clamp(2rem, 6vw, 4rem);
-    font-weight: 900;
-    background: linear-gradient(135deg, #7c3aed, #06b6d4, #7c3aed);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-size: 200% auto;
-    animation: gradient 3s linear infinite;
-    letter-spacing: -2px;
-    line-height: 1.1;
-    margin-bottom: 16px;
-  }
-  @keyframes gradient {
-    0% { background-position: 0% center; }
-    100% { background-position: 200% center; }
-  }
-  .hero-sub {
-    font-size: 1.1rem;
-    color: var(--muted);
-    margin-bottom: 8px;
-  }
-  .badges {
-    display: flex;
-    justify-content: center;
-    gap: 10px;
-    flex-wrap: wrap;
-    margin-top: 20px;
-  }
-  .badge {
-    padding: 4px 14px;
-    border-radius: 100px;
-    font-size: 0.75rem;
-    font-weight: 600;
-    background: rgba(124,58,237,0.15);
-    border: 1px solid rgba(124,58,237,0.3);
-    color: #a78bfa;
-  }
-  .cards {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 20px;
-    width: 100%;
-    max-width: 900px;
-    margin-bottom: 40px;
-  }
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 28px;
-    transition: all 0.3s ease;
-    position: relative;
-    overflow: hidden;
-  }
-  .card:hover {
-    border-color: var(--accent);
-    box-shadow: var(--glow);
-    transform: translateY(-2px);
-  }
-  .card-icon { font-size: 2rem; margin-bottom: 16px; }
-  .card-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; }
-  .card-desc { font-size: 0.875rem; color: var(--muted); line-height: 1.6; }
-  .main-panel {
-    width: 100%;
-    max-width: 500px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 24px;
-    padding: 40px;
-    margin-bottom: 40px;
-    box-shadow: 0 0 40px rgba(0,0,0,0.5);
-  }
-  .panel-title {
-    font-size: 1.4rem;
-    font-weight: 800;
-    margin-bottom: 8px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .panel-sub { color: var(--muted); font-size: 0.875rem; margin-bottom: 30px; line-height: 1.6; }
-  .steps { margin-bottom: 30px; }
-  .step {
-    display: flex;
-    gap: 14px;
-    margin-bottom: 16px;
-    align-items: flex-start;
-  }
-  .step-num {
-    width: 28px; height: 28px;
-    background: linear-gradient(135deg, var(--accent), var(--accent2));
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.75rem;
-    font-weight: 700;
-    flex-shrink: 0;
-  }
-  .step-text { font-size: 0.875rem; color: var(--muted); line-height: 1.6; padding-top: 4px; }
-  .input-group { margin-bottom: 16px; }
-  .input-label { font-size: 0.8rem; color: var(--muted); margin-bottom: 8px; display: block; font-weight: 600; letter-spacing: 0.5px; }
-  .input-field {
-    width: 100%;
-    background: rgba(255,255,255,0.03);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 14px 16px;
-    color: var(--text);
-    font-size: 1rem;
-    outline: none;
-    transition: all 0.2s;
-  }
-  .input-field:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(124,58,237,0.15); }
-  .input-field::placeholder { color: var(--muted); }
-  .btn {
-    width: 100%;
-    padding: 15px;
-    background: linear-gradient(135deg, var(--accent), #5b21b6);
-    border: none;
-    border-radius: 12px;
-    color: white;
-    font-size: 1rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.3s;
-    position: relative;
-    overflow: hidden;
-  }
-  .btn:hover { transform: translateY(-1px); box-shadow: 0 8px 25px rgba(124,58,237,0.4); }
-  .btn:active { transform: translateY(0); }
-  .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-  .result {
-    margin-top: 20px;
-    padding: 20px;
-    background: rgba(16,185,129,0.1);
-    border: 1px solid rgba(16,185,129,0.3);
-    border-radius: 12px;
-    display: none;
-    text-align: center;
-  }
-  .result.show { display: block; }
-  .code-display {
-    font-size: 2.5rem;
-    font-weight: 900;
-    letter-spacing: 8px;
-    color: var(--success);
-    margin: 10px 0;
-    font-family: monospace;
-  }
-  .error {
-    margin-top: 20px;
-    padding: 16px;
-    background: rgba(239,68,68,0.1);
-    border: 1px solid rgba(239,68,68,0.3);
-    border-radius: 12px;
-    color: #f87171;
-    font-size: 0.875rem;
-    display: none;
-  }
-  .error.show { display: block; }
-  .ticker {
-    width: 100%;
-    overflow: hidden;
-    background: rgba(124,58,237,0.08);
-    border-top: 1px solid var(--border);
-    border-bottom: 1px solid var(--border);
-    padding: 10px 0;
-    margin-bottom: 40px;
-  }
-  .ticker-inner {
-    display: flex;
-    gap: 60px;
-    animation: ticker 20s linear infinite;
-    white-space: nowrap;
-  }
-  @keyframes ticker {
-    0% { transform: translateX(0); }
-    100% { transform: translateX(-50%); }
-  }
-  .ticker-item { font-size: 0.8rem; color: var(--muted); }
-  .ticker-item span { color: var(--accent2); }
-  footer {
-    text-align: center;
-    color: var(--muted);
-    font-size: 0.8rem;
-    padding: 20px;
-  }
-  .loading {
-    display: none;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    color: var(--muted);
-    font-size: 0.875rem;
-    margin-top: 16px;
-  }
-  .loading.show { display: flex; }
-  .spinner {
-    width: 20px; height: 20px;
-    border: 2px solid var(--border);
-    border-top-color: var(--accent);
-    border-radius: 50%;
-    animation: spin 0.8s linear infinite;
-  }
-  @keyframes spin { to { transform: rotate(360deg); } }
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#030308;
+  --surface:rgba(255,255,255,0.03);
+  --border:rgba(255,255,255,0.08);
+  --purple:#7c3aed;
+  --cyan:#06b6d4;
+  --pink:#ec4899;
+  --text:#f1f5f9;
+  --muted:#64748b;
+  --success:#10b981;
+  --glow-purple:0 0 40px rgba(124,58,237,0.4);
+  --glow-cyan:0 0 40px rgba(6,182,212,0.4);
+}
+html,body{min-height:100vh;background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,-apple-system,sans-serif;overflow-x:hidden}
+
+/* ANIMATED BACKGROUND */
+.bg-wrap{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);animation:float 8s ease-in-out infinite}
+.orb1{width:600px;height:600px;background:rgba(124,58,237,0.15);top:-200px;left:-200px;animation-delay:0s}
+.orb2{width:500px;height:500px;background:rgba(6,182,212,0.12);bottom:-150px;right:-150px;animation-delay:3s}
+.orb3{width:400px;height:400px;background:rgba(236,72,153,0.08);top:50%;left:50%;transform:translate(-50%,-50%);animation-delay:6s}
+@keyframes float{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-30px) scale(1.05)}}
+
+/* PARTICLES */
+.particles{position:fixed;inset:0;z-index:0;pointer-events:none}
+.particle{position:absolute;width:2px;height:2px;background:rgba(255,255,255,0.4);border-radius:50%;animation:particle-float linear infinite}
+@keyframes particle-float{0%{transform:translateY(100vh) translateX(0);opacity:0}10%{opacity:1}90%{opacity:1}100%{transform:translateY(-100px) translateX(50px);opacity:0}}
+
+/* GRID LINES */
+.grid{position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(rgba(124,58,237,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(124,58,237,0.03) 1px,transparent 1px);background-size:60px 60px}
+
+/* CONTENT */
+.wrap{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:20px}
+
+/* NAV */
+nav{display:flex;justify-content:space-between;align-items:center;padding:16px 24px;background:rgba(255,255,255,0.02);border:1px solid var(--border);border-radius:16px;margin-bottom:60px;backdrop-filter:blur(20px)}
+.nav-logo{font-weight:900;font-size:1rem;background:linear-gradient(135deg,var(--purple),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.nav-status{display:flex;align-items:center;gap:8px;font-size:0.8rem;color:var(--muted)}
+.status-dot{width:8px;height:8px;background:var(--success);border-radius:50%;animation:pulse-dot 2s infinite}
+@keyframes pulse-dot{0%,100%{box-shadow:0 0 0 0 rgba(16,185,129,0.4)}50%{box-shadow:0 0 0 6px rgba(16,185,129,0)}}
+
+/* HERO */
+.hero{text-align:center;padding:40px 20px 60px;position:relative}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:8px;padding:6px 16px;background:rgba(124,58,237,0.1);border:1px solid rgba(124,58,237,0.3);border-radius:100px;font-size:0.75rem;color:#a78bfa;margin-bottom:30px;animation:fade-up 0.6s ease both}
+.hero-title{font-size:clamp(2.5rem,8vw,5.5rem);font-weight:900;line-height:1;letter-spacing:-3px;margin-bottom:20px;animation:fade-up 0.6s 0.1s ease both}
+.gradient-text{background:linear-gradient(135deg,#c4b5fd,var(--cyan),#f9a8d4,var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-size:300% auto;animation:gradient-shift 4s linear infinite}
+@keyframes gradient-shift{0%{background-position:0% center}100%{background-position:300% center}}
+.hero-sub{font-size:1.1rem;color:var(--muted);max-width:500px;margin:0 auto 40px;line-height:1.7;animation:fade-up 0.6s 0.2s ease both}
+@keyframes fade-up{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+/* BADGES */
+.badges{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:60px;animation:fade-up 0.6s 0.3s ease both}
+.badge{padding:6px 16px;border-radius:100px;font-size:0.75rem;font-weight:600;border:1px solid;cursor:default;transition:all 0.3s}
+.badge-purple{background:rgba(124,58,237,0.1);border-color:rgba(124,58,237,0.4);color:#c4b5fd}
+.badge-cyan{background:rgba(6,182,212,0.1);border-color:rgba(6,182,212,0.4);color:#67e8f9}
+.badge-pink{background:rgba(236,72,153,0.1);border-color:rgba(236,72,153,0.4);color:#f9a8d4}
+.badge:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,0.3)}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin-bottom:60px;animation:fade-up 0.6s 0.4s ease both}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:24px;text-align:center;transition:all 0.3s;backdrop-filter:blur(10px)}
+.stat:hover{border-color:var(--purple);transform:translateY(-4px);box-shadow:var(--glow-purple)}
+.stat-num{font-size:2rem;font-weight:900;background:linear-gradient(135deg,var(--purple),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;display:block}
+.stat-label{font-size:0.75rem;color:var(--muted);margin-top:4px}
+
+/* TICKER */
+.ticker-wrap{overflow:hidden;border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:12px 0;margin-bottom:60px;background:rgba(255,255,255,0.01)}
+.ticker-inner{display:flex;gap:60px;animation:ticker 25s linear infinite;white-space:nowrap;width:max-content}
+.ticker-item{font-size:0.8rem;color:var(--muted);display:flex;align-items:center;gap:8px}
+.ticker-dot{width:4px;height:4px;background:var(--purple);border-radius:50%}
+@keyframes ticker{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* MAIN GRID */
+.main-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:40px}
+@media(max-width:768px){.main-grid{grid-template-columns:1fr}}
+
+/* PAIRING PANEL */
+.pair-panel{background:rgba(255,255,255,0.02);border:1px solid var(--border);border-radius:24px;padding:40px;backdrop-filter:blur(20px);position:relative;overflow:hidden;animation:fade-up 0.6s 0.5s ease both}
+.pair-panel::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(124,58,237,0.05),transparent,rgba(6,182,212,0.05));pointer-events:none}
+.pair-glow{position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(ellipse at center,rgba(124,58,237,0.08) 0%,transparent 60%);pointer-events:none}
+.panel-tag{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;background:rgba(124,58,237,0.15);border:1px solid rgba(124,58,237,0.3);border-radius:100px;font-size:0.7rem;color:#a78bfa;margin-bottom:20px;font-weight:600;letter-spacing:1px;text-transform:uppercase}
+.panel-title{font-size:1.6rem;font-weight:800;margin-bottom:8px;line-height:1.2}
+.panel-sub{color:var(--muted);font-size:0.875rem;margin-bottom:30px;line-height:1.6}
+
+/* STEPS */
+.steps{margin-bottom:28px}
+.step{display:flex;gap:14px;margin-bottom:14px;align-items:flex-start}
+.step-num{width:30px;height:30px;min-width:30px;background:linear-gradient(135deg,var(--purple),var(--cyan));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:800;color:white}
+.step-text{font-size:0.85rem;color:var(--muted);line-height:1.6;padding-top:5px}
+
+/* INPUT */
+.input-label{display:block;font-size:0.75rem;font-weight:700;color:var(--muted);margin-bottom:8px;letter-spacing:1px;text-transform:uppercase}
+.input-wrap{position:relative;margin-bottom:16px}
+.input-icon{position:absolute;left:16px;top:50%;transform:translateY(-50%);font-size:1.1rem;pointer-events:none}
+.input-field{width:100%;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:14px;padding:16px 16px 16px 48px;color:var(--text);font-size:1rem;outline:none;transition:all 0.3s}
+.input-field:focus{border-color:var(--purple);box-shadow:0 0 0 4px rgba(124,58,237,0.1),var(--glow-purple)}
+.input-field::placeholder{color:var(--muted)}
+
+/* BUTTON */
+.btn{width:100%;padding:16px;background:linear-gradient(135deg,var(--purple),#5b21b6);border:none;border-radius:14px;color:white;font-size:1rem;font-weight:800;cursor:pointer;transition:all 0.3s;position:relative;overflow:hidden;letter-spacing:0.5px}
+.btn::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,0.1),transparent);opacity:0;transition:0.3s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(124,58,237,0.5)}
+.btn:hover::before{opacity:1}
+.btn:active{transform:translateY(0)}
+.btn:disabled{opacity:0.5;cursor:not-allowed;transform:none}
+
+/* RESULT */
+.result{display:none;margin-top:20px;padding:24px;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.3);border-radius:16px;text-align:center;animation:fade-up 0.3s ease}
+.result.show{display:block}
+.result-label{font-size:0.8rem;color:var(--success);font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px}
+.code-box{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 0}
+.code-seg{background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.4);border-radius:10px;padding:12px 18px;font-size:1.8rem;font-weight:900;font-family:monospace;color:#34d399;letter-spacing:4px;animation:glow-pulse 2s infinite}
+@keyframes glow-pulse{0%,100%{box-shadow:0 0 10px rgba(16,185,129,0.2)}50%{box-shadow:0 0 25px rgba(16,185,129,0.5)}}
+.code-hint{font-size:0.8rem;color:var(--muted);line-height:1.5}
+.error-box{display:none;margin-top:16px;padding:16px;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.3);border-radius:12px;color:#fca5a5;font-size:0.875rem}
+.error-box.show{display:block}
+
+/* LOADING */
+.loading{display:none;align-items:center;justify-content:center;gap:10px;margin-top:16px;color:var(--muted);font-size:0.875rem}
+.loading.show{display:flex}
+.spinner{width:22px;height:22px;border:2px solid var(--border);border-top-color:var(--purple);border-radius:50%;animation:spin 0.8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* INFO PANEL */
+.info-panel{display:flex;flex-direction:column;gap:16px;animation:fade-up 0.6s 0.6s ease both}
+.info-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:24px;transition:all 0.3s;cursor:default;backdrop-filter:blur(10px)}
+.info-card:hover{border-color:var(--purple);transform:translateX(4px);box-shadow:var(--glow-purple)}
+.info-icon{font-size:1.8rem;margin-bottom:12px}
+.info-title{font-size:1rem;font-weight:700;margin-bottom:6px}
+.info-desc{font-size:0.8rem;color:var(--muted);line-height:1.6}
+
+/* OPTIONS GRID */
+.options{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:40px;margin-bottom:60px;animation:fade-up 0.6s 0.7s ease both}
+.option-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;transition:all 0.3s;cursor:pointer;text-decoration:none;color:var(--text)}
+.option-card:hover{border-color:var(--cyan);transform:translateY(-3px);box-shadow:var(--glow-cyan)}
+.option-icon-wrap{width:44px;height:44px;background:linear-gradient(135deg,rgba(124,58,237,0.2),rgba(6,182,212,0.2));border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin-bottom:12px}
+.option-title{font-size:0.9rem;font-weight:700;margin-bottom:4px}
+.option-desc{font-size:0.75rem;color:var(--muted)}
+.option-arrow{font-size:0.75rem;color:var(--purple);margin-top:8px;display:block}
+
+/* FOOTER */
+footer{text-align:center;padding:40px 20px;border-top:1px solid var(--border)}
+.footer-logo{font-size:1.3rem;font-weight:900;background:linear-gradient(135deg,var(--purple),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px}
+.footer-text{font-size:0.8rem;color:var(--muted);line-height:1.6}
 </style>
 </head>
 <body>
 
-<div class="status-bar">
-  <div>
-    <span class="status-dot"></span>
-    <strong>SYSTEM ONLINE</strong>
-  </div>
-  <div style="color: var(--muted); font-size: 0.8rem" id="bot-status">Loading...</div>
+<!-- BACKGROUND -->
+<div class="bg-wrap">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
 </div>
+<div class="grid"></div>
+<div class="particles" id="particles"></div>
 
-<div class="hero">
-  <h1 class="hero-title">ᏴᏀͲ ϴᎷΝᏆХ ᎷᎠ</h1>
-  <p class="hero-sub">Private Pairing Console — Connect once. Stay in control.</p>
-  <div class="badges">
-    <span class="badge">⚡ NO QR SCAN</span>
-    <span class="badge">🔑 INSTANT CODES</span>
-    <span class="badge">🔒 PRIVATE SESSIONS</span>
-    <span class="badge">🌍 24/7 ONLINE</span>
-  </div>
-</div>
+<div class="wrap">
 
-<div class="ticker">
-  <div class="ticker-inner">
-    <span class="ticker-item">🤖 AI POWERED <span>GEMINI</span></span>
-    <span class="ticker-item">⚡ 500+ COMMANDS</span>
-    <span class="ticker-item">🛡️ ANTI-BUG SHIELD</span>
-    <span class="ticker-item">📥 MEDIA DOWNLOADER</span>
-    <span class="ticker-item">🎮 GAMES ENGINE</span>
-    <span class="ticker-item">💰 ECONOMY SYSTEM</span>
-    <span class="ticker-item">🤖 AI POWERED <span>GEMINI</span></span>
-    <span class="ticker-item">⚡ 500+ COMMANDS</span>
-    <span class="ticker-item">🛡️ ANTI-BUG SHIELD</span>
-    <span class="ticker-item">📥 MEDIA DOWNLOADER</span>
-    <span class="ticker-item">🎮 GAMES ENGINE</span>
-    <span class="ticker-item">💰 ECONOMY SYSTEM</span>
-  </div>
-</div>
-
-<div class="cards">
-  <div class="card">
-    <div class="card-icon">🔗</div>
-    <div class="card-title">Pair Bot</div>
-    <div class="card-desc">Enter your WhatsApp number and get your instant 8-digit pairing code. No QR code needed.</div>
-  </div>
-  <div class="card">
-    <div class="card-icon">⚡</div>
-    <div class="card-title">Instant Connection</div>
-    <div class="card-desc">Your WhatsApp connects in under 30 seconds. No second phone. No QR scan. Just a code.</div>
-  </div>
-  <div class="card">
-    <div class="card-icon">🛡️</div>
-    <div class="card-title">Private & Secure</div>
-    <div class="card-desc">Your session is encrypted and private. Only you control your WhatsApp connection.</div>
-  </div>
-</div>
-
-<div class="main-panel">
-  <div class="panel-title">🔗 Pair Your WhatsApp</div>
-  <p class="panel-sub">Enter your number below to get your pairing code. Then open WhatsApp and enter it in Linked Devices.</p>
-  
-  <div class="steps">
-    <div class="step">
-      <div class="step-num">1</div>
-      <div class="step-text">Enter your WhatsApp number with country code (no + sign)</div>
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo">ᏴᏀͲ ϴᎷΝᏆХ ᎷᎠ</div>
+    <div class="nav-status">
+      <span class="status-dot"></span>
+      <span id="nav-status-text">SYSTEM ONLINE</span>
     </div>
-    <div class="step">
-      <div class="step-num">2</div>
-      <div class="step-text">Tap Get Pairing Code and wait a few seconds</div>
-    </div>
-    <div class="step">
-      <div class="step-num">3</div>
-      <div class="step-text">Open WhatsApp → ⋮ → Linked Devices → Link a Device → Link with phone number</div>
-    </div>
-    <div class="step">
-      <div class="step-num">4</div>
-      <div class="step-text">Enter your number, then enter the 8-digit code shown below</div>
+  </nav>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-eyebrow">⚡ PRIVATE PAIRING CONSOLE</div>
+    <h1 class="hero-title">
+      <span class="gradient-text">ᏴᏀͲ ϴᎷΝᏆХ ᎷᎠ</span>
+    </h1>
+    <p class="hero-sub">Connect once. Stay in control forever. The most powerful WhatsApp bot experience ever built.</p>
+    <div class="badges">
+      <span class="badge badge-purple">⚡ NO QR SCAN</span>
+      <span class="badge badge-cyan">🔑 INSTANT CODES</span>
+      <span class="badge badge-pink">🔒 PRIVATE SESSIONS</span>
+      <span class="badge badge-purple">🌍 24/7 RELAY</span>
+      <span class="badge badge-cyan">🤖 GEMINI AI</span>
+      <span class="badge badge-pink">🛡️ ANTI-BUG SHIELD</span>
     </div>
   </div>
 
-  <div class="input-group">
-    <label class="input-label">WHATSAPP NUMBER</label>
-    <input type="tel" class="input-field" id="number" placeholder="2349135113833" maxlength="20">
+  <!-- STATS -->
+  <div class="stats">
+    <div class="stat">
+      <span class="stat-num" data-count="500">0</span>
+      <div class="stat-label">Commands</div>
+    </div>
+    <div class="stat">
+      <span class="stat-num" data-count="17">0</span>
+      <div class="stat-label">Categories</div>
+    </div>
+    <div class="stat">
+      <span class="stat-num">24/7</span>
+      <div class="stat-label">Online</div>
+    </div>
+    <div class="stat">
+      <span class="stat-num">∞</span>
+      <div class="stat-label">Potential</div>
+    </div>
   </div>
 
-  <button class="btn" id="pairBtn" onclick="pairNow()">⚡ Get Pairing Code</button>
-
-  <div class="loading" id="loading">
-    <div class="spinner"></div>
-    Generating your code...
+  <!-- TICKER -->
+  <div class="ticker-wrap">
+    <div class="ticker-inner" id="ticker">
+      <span class="ticker-item"><span class="ticker-dot"></span>GEMINI AI BRAIN</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>500+ COMMANDS</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>ANTI-BUG SHIELD</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>YOUTUBE DOWNLOADER</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>TIKTOK DOWNLOADER</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>ECONOMY SYSTEM</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>GROUP MANAGEMENT</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>CUSTOM PAIRING CODE</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>ANTI-DELETE</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>AUTO READ STATUS</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>GEMINI AI BRAIN</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>500+ COMMANDS</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>ANTI-BUG SHIELD</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>YOUTUBE DOWNLOADER</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>TIKTOK DOWNLOADER</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>ECONOMY SYSTEM</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>GROUP MANAGEMENT</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>CUSTOM PAIRING CODE</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>ANTI-DELETE</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>AUTO READ STATUS</span>
+    </div>
   </div>
 
-  <div class="result" id="result">
-    <p style="color: var(--success); font-weight: 600; margin-bottom: 4px;">✅ Your Pairing Code</p>
-    <div class="code-display" id="codeDisplay">----</div>
-    <p style="color: var(--muted); font-size: 0.8rem">Enter this code in WhatsApp Linked Devices. Code expires in 60 seconds.</p>
+  <!-- MAIN GRID -->
+  <div class="main-grid">
+
+    <!-- PAIRING PANEL -->
+    <div class="pair-panel">
+      <div class="pair-glow"></div>
+      <div class="panel-tag">🔗 START HERE</div>
+      <h2 class="panel-title">Pair Your WhatsApp</h2>
+      <p class="panel-sub">Enter your number. Get your code instantly. No QR scan. No second phone needed.</p>
+
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-text">Enter your WhatsApp number with country code — no plus sign</div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-text">Tap Get Code — your unique BGTOMNIX code appears</div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-text">Open WhatsApp → ⋮ → Linked Devices → Link a Device → Link with phone number</div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-text">Enter your number, then type your code. Done — you're connected.</div>
+        </div>
+      </div>
+
+      <label class="input-label">Your WhatsApp Number</label>
+      <div class="input-wrap">
+        <span class="input-icon">📱</span>
+        <input type="tel" class="input-field" id="number" placeholder="2349135113833" maxlength="20">
+      </div>
+
+      <button class="btn" id="pairBtn" onclick="pairNow()">⚡ Get My Pairing Code</button>
+
+      <div class="loading" id="loading">
+        <div class="spinner"></div>
+        Generating your BGTOMNIX code...
+      </div>
+
+      <div class="result" id="result">
+        <div class="result-label">✅ Your Pairing Code</div>
+        <div class="code-box">
+          <div class="code-seg" id="codeDisplay">----</div>
+        </div>
+        <div class="code-hint">Enter this code in WhatsApp Linked Devices.<br>Expires in 60 seconds. Do not share with anyone.</div>
+      </div>
+
+      <div class="error-box" id="error"></div>
+    </div>
+
+    <!-- INFO CARDS -->
+    <div class="info-panel">
+      <div class="info-card">
+        <div class="info-icon">🤖</div>
+        <div class="info-title">Gemini AI Brain</div>
+        <div class="info-desc">Talk to the most advanced AI on WhatsApp. Ask anything, generate stories, translate, roast, advice — Gemini powers it all.</div>
+      </div>
+      <div class="info-card">
+        <div class="info-icon">🛡️</div>
+        <div class="info-title">Anti-Bug Shield</div>
+        <div class="info-desc">Real-time protection against all known WhatsApp crash exploits. Unicode bombs, vCard crashes, invisible floods — all blocked instantly.</div>
+      </div>
+      <div class="info-card">
+        <div class="info-icon">⚡</div>
+        <div class="info-title">500+ Commands</div>
+        <div class="info-desc">From downloaders to games to economy to group management. 17 categories. Hundreds of features. One bot. Zero limitations.</div>
+      </div>
+      <div class="info-card">
+        <div class="info-icon">🌍</div>
+        <div class="info-title">Always Online</div>
+        <div class="info-desc">24/7 relay keeps your session alive forever. Auto-reconnects. Never goes down. Your WhatsApp stays running even when your phone is off.</div>
+      </div>
+    </div>
+
   </div>
 
-  <div class="error" id="error"></div>
+  <!-- OPTIONS -->
+  <div class="options">
+    <div class="option-card">
+      <div class="option-icon-wrap">📱</div>
+      <div class="option-title">Pair Bot</div>
+      <div class="option-desc">Link your WhatsApp with an instant code above</div>
+      <span class="option-arrow">Get started →</span>
+    </div>
+    <div class="option-card">
+      <div class="option-icon-wrap">✈️</div>
+      <div class="option-title">Pair via Telegram</div>
+      <div class="option-desc">Coming soon — pair directly from our Telegram bot</div>
+      <span class="option-arrow">Coming soon →</span>
+    </div>
+    <div class="option-card">
+      <div class="option-icon-wrap">💬</div>
+      <div class="option-title">Developer · WhatsApp</div>
+      <div class="option-desc">Chat with BGT directly on WhatsApp for support</div>
+      <span class="option-arrow">Message →</span>
+    </div>
+    <div class="option-card">
+      <div class="option-icon-wrap">🤖</div>
+      <div class="option-title">AI Support</div>
+      <div class="option-desc">Ask how to pair, step by step, any question</div>
+      <span class="option-arrow">Ask AI →</span>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-logo">ᏴᏀͲ ϴᎷΝᏆХ ᎷᎠ</div>
+    <div class="footer-text">
+      Built by <strong style="color:var(--text)">BGT</strong> — Born Different. Built Legendary.<br>
+      <span style="font-size:0.75rem">One Bot. Unlimited Power. Zero Limits.</span>
+    </div>
+  </footer>
+
 </div>
-
-<footer>
-  <p>Built with ❤️ by <strong>BGT</strong> — ᏴᏀͲ ϴᎷΝᏆХ ᎷᎠ &copy; 2025</p>
-  <p style="margin-top: 4px;">One Bot. Unlimited Power.</p>
-</footer>
 
 <script>
-  // Load bot status
-  fetch('/status').then(r => r.json()).then(d => {
-    document.getElementById('bot-status').textContent = `${d.botName} v${d.version}`;
-  }).catch(() => {
-    document.getElementById('bot-status').textContent = 'ᏴᏀͲ ϴᎷΝᏆХ ᎷᎠ';
+// PARTICLES
+const pc = document.getElementById('particles');
+for(let i=0;i<40;i++){
+  const p=document.createElement('div');
+  p.className='particle';
+  p.style.cssText=`left:${Math.random()*100}%;animation-duration:${8+Math.random()*15}s;animation-delay:${Math.random()*15}s;width:${Math.random()>0.7?3:2}px;height:${Math.random()>0.7?3:2}px;opacity:${0.2+Math.random()*0.5}`;
+  pc.appendChild(p);
+}
+
+// COUNTER ANIMATION
+function animateCount(el){
+  const target=parseInt(el.dataset.count);
+  let current=0;
+  const step=target/60;
+  const timer=setInterval(()=>{
+    current+=step;
+    if(current>=target){current=target;clearInterval(timer)}
+    el.textContent=Math.floor(current)+(target===500?'+':'');
+  },20);
+}
+document.querySelectorAll('[data-count]').forEach(el=>{
+  const obs=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{if(e.isIntersecting){animateCount(el);obs.disconnect()}});
   });
+  obs.observe(el);
+});
 
-  async function pairNow() {
-    const number = document.getElementById('number').value.replace(/[^0-9]/g, '');
-    const btn = document.getElementById('pairBtn');
-    const loading = document.getElementById('loading');
-    const result = document.getElementById('result');
-    const error = document.getElementById('error');
+// STATUS
+fetch('/status').then(r=>r.json()).then(d=>{
+  document.getElementById('nav-status-text').textContent=`${d.botName} v${d.version} — ONLINE`;
+}).catch(()=>{});
 
-    if (!number || number.length < 7) {
-      error.textContent = '❌ Please enter a valid WhatsApp number with country code';
-      error.classList.add('show');
-      result.classList.remove('show');
-      return;
-    }
+// PAIRING
+async function pairNow(){
+  const number=document.getElementById('number').value.replace(/[^0-9]/g,'');
+  const btn=document.getElementById('pairBtn');
+  const loading=document.getElementById('loading');
+  const result=document.getElementById('result');
+  const error=document.getElementById('error');
+  const code=document.getElementById('codeDisplay');
 
-    btn.disabled = true;
-    btn.textContent = 'Generating...';
-    loading.classList.add('show');
-    result.classList.remove('show');
-    error.classList.remove('show');
+  error.className='error-box';
+  result.className='result';
 
-    try {
-      const res = await fetch('/pair', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ number })
-      });
-      const data = await res.json();
-
-      if (data.success) {
-        const formatted = data.code.match(/.{1,4}/g)?.join('-') || data.code;
-        document.getElementById('codeDisplay').textContent = formatted;
-        result.classList.add('show');
-      } else {
-        throw new Error(data.error || 'Failed to generate code');
-      }
-    } catch (e) {
-      error.textContent = '❌ ' + e.message;
-      error.classList.add('show');
-    } finally {
-      btn.disabled = false;
-      btn.textContent = '⚡ Get Pairing Code';
-      loading.classList.remove('show');
-    }
+  if(!number||number.length<7){
+    error.textContent='❌ Please enter a valid WhatsApp number with country code. Example: 2349135113833';
+    error.className='error-box show';
+    return;
   }
 
-  document.getElementById('number').addEventListener('keypress', (e) => {
-    if (e.key === 'Enter') pairNow();
-  });
+  btn.disabled=true;
+  btn.textContent='⏳ Generating...';
+  loading.className='loading show';
+
+  try{
+    const res=await fetch('/pair',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({number})});
+    const data=await res.json();
+    if(data.success){
+      const formatted=data.code;
+      code.textContent=formatted;
+      result.className='result show';
+    } else {
+      throw new Error(data.error||'Failed to generate code');
+    }
+  }catch(e){
+    error.textContent='❌ '+e.message+'. Please try again in a moment.';
+    error.className='error-box show';
+  }finally{
+    btn.disabled=false;
+    btn.textContent='⚡ Get My Pairing Code';
+    loading.className='loading';
+  }
+}
+
+document.getElementById('number').addEventListener('keypress',e=>{
+  if(e.key==='Enter')pairNow();
+});
 </script>
 </body>
-  </html>
+       </html>
