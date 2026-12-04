@@ -6,120 +6,29 @@
 <title>BGT OMNIX MD — Pairing</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap');
-
 * { margin: 0; padding: 0; box-sizing: border-box; }
 :root {
-  --bg: #040406;
-  --primary: #ff2a5f; /* Savage Red */
-  --secondary: #7c3aed; /* Cyber Purple */
-  --cyan: #06b6d4;
-  --text: #f1f5f9;
-  --muted: #64748b;
-  --glass: rgba(15, 15, 20, 0.7);
-  --border: rgba(255, 42, 95, 0.2);
+  --bg: #040406; --primary: #ff2a5f; --text: #f1f5f9; --muted: #64748b;
+  --glass: rgba(15, 15, 20, 0.7); --border: rgba(255, 42, 95, 0.2);
 }
+body { background: var(--bg); color: var(--text); font-family: 'Rajdhani', sans-serif; overflow-x: hidden; min-height: 100vh; display: flex; flex-direction: column; }
 
-body {
-  background: var(--bg);
-  color: var(--text);
-  font-family: 'Rajdhani', sans-serif;
-  overflow-x: hidden;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-}
-
-/* --- 3D INTRO LOADER --- */
-#intro-screen {
-  position: fixed; inset: 0;
-  background: #000;
-  z-index: 9999;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  transition: opacity 0.8s ease, visibility 0.8s;
-}
+/* 3D INTRO */
+#intro-screen { position: fixed; inset: 0; background: #000; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 0.8s ease, visibility 0.8s; }
 #intro-screen.hidden { opacity: 0; visibility: hidden; }
-.intro-text {
-  font-family: 'Orbitron', sans-serif;
-  font-size: 2.5rem;
-  font-weight: 900;
-  letter-spacing: 10px;
-  color: transparent;
-  -webkit-text-stroke: 1px var(--primary);
-  text-shadow: 0 0 20px var(--primary);
-  animation: textGlitch 2s infinite alternate;
-}
-.intro-loader {
-  width: 80%;
-  max-width: 300px;
-  height: 2px;
-  background: #222;
-  margin-top: 30px;
-  position: relative;
-  overflow: hidden;
-}
-.intro-loader::after {
-  content: '';
-  position: absolute;
-  left: 0; top: 0;
-  height: 100%; width: 0%;
-  background: var(--primary);
-  animation: loadAnim 3s forwards;
-  box-shadow: 0 0 10px var(--primary);
-}
+.intro-text { font-family: 'Orbitron', sans-serif; font-size: 2.5rem; font-weight: 900; letter-spacing: 10px; color: transparent; -webkit-text-stroke: 1px var(--primary); text-shadow: 0 0 20px var(--primary); animation: textGlitch 2s infinite alternate; }
+.intro-loader { width: 80%; max-width: 300px; height: 2px; background: #222; margin-top: 30px; position: relative; overflow: hidden; }
+.intro-loader::after { content: ''; position: absolute; left: 0; top: 0; height: 100%; width: 0%; background: var(--primary); animation: loadAnim 3s forwards; box-shadow: 0 0 10px var(--primary); }
 @keyframes loadAnim { 0% { width: 0; } 100% { width: 100%; } }
-@keyframes textGlitch {
-  0% { transform: skewX(0deg); }
-  20% { transform: skewX(-10deg); text-shadow: 2px 0 var(--cyan), -2px 0 var(--primary); }
-  40% { transform: skewX(10deg); }
-  100% { transform: skewX(0deg); }
-}
+@keyframes textGlitch { 0% { transform: skewX(0deg); } 20% { transform: skewX(-10deg); text-shadow: 2px 0 #06b6d4, -2px 0 var(--primary); } 40% { transform: skewX(10deg); } 100% { transform: skewX(0deg); } }
 
-/* --- BACKGROUND PARTICLES --- */
 #particles-js { position: fixed; inset: 0; z-index: -1; }
 
-/* --- MAIN UI --- */
-.wrap {
-  max-width: 500px;
-  margin: 0 auto;
-  padding: 20px;
-  width: 100%;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  padding-bottom: 100px;
-}
-
-nav {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 10px 0;
-  margin-bottom: 40px;
-}
-.logo {
-  font-family: 'Orbitron', sans-serif;
-  font-size: 1.2rem;
-  font-weight: 900;
-  color: #fff;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
+.wrap { max-width: 500px; margin: 0 auto; padding: 20px; width: 100%; flex: 1; display: flex; flex-direction: column; padding-bottom: 100px; }
+nav { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; margin-bottom: 40px; }
+.logo { font-family: 'Orbitron', sans-serif; font-size: 1.2rem; font-weight: 900; color: #fff; display: flex; align-items: center; gap: 10px; }
 .logo span { color: var(--primary); }
-.status-pill {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.7rem;
-  color: #fff;
-  background: rgba(255,255,255,0.05);
-  padding: 6px 12px;
-  border-radius: 20px;
-  border: 1px solid var(--border);
-}
+.status-pill { display: flex; align-items: center; gap: 6px; font-size: 0.7rem; color: #fff; background: rgba(255,255,255,0.05); padding: 6px 12px; border-radius: 20px; border: 1px solid var(--border); }
 .dot { width: 6px; height: 6px; background: #00ff66; border-radius: 50%; box-shadow: 0 0 8px #00ff66; animation: pulse 1.5s infinite; }
 @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
 
@@ -128,124 +37,51 @@ nav {
 .hero h1 span { color: var(--primary); display: block; font-size: 2.5rem; text-shadow: 0 0 20px rgba(255,42,95,0.5); }
 .hero p { color: var(--muted); font-size: 0.9rem; }
 
-/* GLASS CARD */
-.card {
-  background: var(--glass);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 24px;
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  margin-bottom: 20px;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-}
-
+.card { background: var(--glass); border: 1px solid var(--border); border-radius: 16px; padding: 24px; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); margin-bottom: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
 .input-group { margin-bottom: 20px; }
 .input-label { font-size: 0.75rem; color: var(--primary); font-weight: 700; letter-spacing: 1px; margin-bottom: 8px; display: block; }
-.input-field {
-  width: 100%;
-  background: #000;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 16px;
-  color: #fff;
-  font-size: 1.1rem;
-  font-family: 'Rajdhani', sans-serif;
-  outline: none;
-  transition: 0.3s;
-}
+.input-field { width: 100%; background: #000; border: 1px solid var(--border); border-radius: 10px; padding: 16px; color: #fff; font-size: 1.1rem; font-family: 'Rajdhani', sans-serif; outline: none; transition: 0.3s; }
 .input-field:focus { border-color: var(--primary); box-shadow: 0 0 15px rgba(255,42,95,0.2); }
 
-.btn {
-  width: 100%;
-  padding: 16px;
-  background: var(--primary);
-  color: #fff;
-  border: none;
-  border-radius: 10px;
-  font-family: 'Orbitron', sans-serif;
-  font-weight: 700;
-  font-size: 0.9rem;
-  cursor: pointer;
-  transition: 0.3s;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-}
+.btn { width: 100%; padding: 16px; background: var(--primary); color: #fff; border: none; border-radius: 10px; font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: 0.3s; text-transform: uppercase; letter-spacing: 1px; }
 .btn:hover { background: #e0004d; box-shadow: 0 0 20px rgba(255,42,95,0.4); }
+.btn:active { transform: scale(0.98); } /* ACTUALLY PRESSES */
 .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-/* CODE DISPLAY */
-.code-box {
-  display: none;
-  margin-top: 20px;
-  text-align: center;
-  animation: fadeIn 0.5s ease;
-}
+.code-box { display: none; margin-top: 20px; text-align: center; animation: fadeIn 0.5s ease; }
 .code-box.show { display: block; }
 .code-title { font-size: 0.8rem; color: var(--muted); margin-bottom: 10px; letter-spacing: 1px; }
-.code-text {
-  font-family: 'Orbitron', sans-serif;
-  font-size: 2rem;
-  font-weight: 900;
-  color: #fff;
-  letter-spacing: 5px;
-  text-shadow: 0 0 10px var(--primary);
-  background: #000;
-  padding: 15px;
-  border-radius: 10px;
-  border: 1px dashed var(--primary);
-}
+.code-text { font-family: 'Orbitron', sans-serif; font-size: 2rem; font-weight: 900; color: #fff; letter-spacing: 5px; text-shadow: 0 0 10px var(--primary); background: #000; padding: 15px; border-radius: 10px; border: 1px dashed var(--primary); }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-/* FLOATING BOTTOM NAV */
-.bottom-nav {
-  position: fixed;
-  bottom: 0; left: 0; right: 0;
-  background: rgba(5, 5, 10, 0.9);
-  backdrop-filter: blur(20px);
-  border-top: 1px solid var(--border);
-  display: flex;
-  justify-content: space-around;
-  padding: 15px 0;
-  z-index: 100;
-}
-.nav-item {
-  display: flex; flex-direction: column; align-items: center; gap: 5px;
-  color: var(--muted); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
-  text-decoration: none; transition: 0.3s;
-}
+.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(5, 5, 10, 0.9); backdrop-filter: blur(20px); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 15px 0; z-index: 100; }
+.nav-item { display: flex; flex-direction: column; align-items: center; gap: 5px; color: var(--muted); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; text-decoration: none; transition: 0.3s; cursor: pointer; }
 .nav-item.active { color: var(--primary); text-shadow: 0 0 10px rgba(255,42,95,0.5); }
 .nav-item i { font-size: 1.2rem; }
+.nav-item:active { transform: scale(0.9); }
 
-/* FLOATING AI WIDGET */
-.ai-widget {
-  position: fixed;
-  bottom: 80px; right: 20px;
-  width: 50px; height: 50px;
-  background: var(--primary);
-  border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  box-shadow: 0 0 20px rgba(255,42,95,0.5);
-  cursor: pointer;
-  z-index: 100;
-  animation: float 3s ease-in-out infinite;
-}
-.ai-widget i { font-size: 1.5rem; color: #fff; }
+/* AI WIDGET */
+.ai-widget { position: fixed; bottom: 80px; right: 20px; width: 55px; height: 55px; background: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 20px rgba(255,42,95,0.5); cursor: pointer; z-index: 100; animation: float 3s ease-in-out infinite; }
+.ai-widget i { font-size: 1.6rem; color: #fff; }
+.ai-widget:active { transform: scale(0.9); }
 @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 
+/* AI CHAT POPUP */
+.ai-popup { position: fixed; bottom: 150px; right: 20px; width: 300px; background: var(--glass); border: 1px solid var(--border); border-radius: 16px; padding: 20px; backdrop-filter: blur(20px); z-index: 101; display: none; box-shadow: 0 10px 30px rgba(0,0,0,0.8); }
+.ai-popup.show { display: block; animation: fadeIn 0.3s ease; }
+.ai-popup h3 { font-family: 'Orbitron'; font-size: 0.9rem; margin-bottom: 10px; color: var(--primary); }
+.ai-popup p { font-size: 0.8rem; color: var(--muted); line-height: 1.5; margin-bottom: 15px; }
+.ai-popup button { width: 100%; padding: 10px; background: var(--primary); border: none; color: #fff; border-radius: 8px; font-weight: 700; cursor: pointer; }
 </style>
-<!-- FontAwesome -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
 
-<!-- 3D INTRO -->
 <div id="intro-screen">
   <div class="intro-text">BGT OMNIX</div>
   <div class="intro-loader"></div>
 </div>
 
-<!-- PARTICLES BACKGROUND -->
 <div id="particles-js"></div>
 
 <div class="wrap">
@@ -274,36 +110,36 @@ nav {
         1. Open WhatsApp on your phone<br>
         2. Go to Linked Devices<br>
         3. Tap "Link with phone number"<br>
-        4. Enter the 8-digit code above
+        4. Enter the code above
       </p>
     </div>
   </div>
 </div>
 
+<!-- AI POPUP -->
+<div class="ai-popup" id="aiPopup">
+  <h3>BGT OMNIX AI</h3>
+  <p>Hello! I am the OMNIX AI assistant. If you are having trouble pairing, please ensure your number is correct and includes the country code.</p>
+  <button onclick="document.getElementById('aiPopup').classList.remove('show')">Got it</button>
+</div>
+
 <!-- FLOATING AI -->
-<div class="ai-widget">
+<div class="ai-widget" onclick="document.getElementById('aiPopup').classList.add('show')">
   <i class="fa-solid fa-robot"></i>
 </div>
 
 <!-- BOTTOM NAV -->
 <div class="bottom-nav">
-  <a href="#" class="nav-item active"><i class="fa-solid fa-house"></i> Home</a>
-  <a href="#" class="nav-item"><i class="fa-brands fa-whatsapp"></i> Pair</a>
-  <a href="#" class="nav-item"><i class="fa-solid fa-code"></i> My Bot</a>
-  <a href="#" class="nav-item"><i class="fa-solid fa-circle-question"></i> Help</a>
+  <a href="#" class="nav-item active" onclick="alert('You are already on the Home page.')"><i class="fa-solid fa-house"></i> Home</a>
+  <a href="#" class="nav-item" onclick="document.getElementById('number').focus()"><i class="fa-brands fa-whatsapp"></i> Pair</a>
+  <a href="#" class="nav-item" onclick="alert('My Bot section coming soon!')"><i class="fa-solid fa-code"></i> My Bot</a>
+  <a href="#" class="nav-item" onclick="alert('Support: Contact BGT on WhatsApp.')"><i class="fa-solid fa-circle-question"></i> Help</a>
 </div>
 
-<!-- Particles.js Library -->
 <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
 <script>
-// INIT INTRO
-window.addEventListener('load', () => {
-  setTimeout(() => {
-    document.getElementById('intro-screen').classList.add('hidden');
-  }, 3000); // 3 seconds loading animation
-});
+window.addEventListener('load', () => { setTimeout(() => { document.getElementById('intro-screen').classList.add('hidden'); }, 3000); });
 
-// INIT PARTICLES
 particlesJS("particles-js", {
   "particles": {
     "number": { "value": 40, "density": { "enable": true, "value_area": 800 } },
@@ -316,17 +152,13 @@ particlesJS("particles-js", {
   }
 });
 
-// PAIRING LOGIC
 async function pairNow() {
   const number = document.getElementById('number').value.replace(/[^0-9]/g, '');
   const btn = document.getElementById('pairBtn');
   const codeBox = document.getElementById('codeBox');
   const codeDisplay = document.getElementById('codeDisplay');
 
-  if (!number || number.length < 7) {
-    alert("Please enter a valid WhatsApp number.");
-    return;
-  }
+  if (!number || number.length < 7) { alert("Please enter a valid WhatsApp number."); return; }
 
   btn.disabled = true;
   btn.innerHTML = 'Generating... <i class="fa-solid fa-spinner fa-spin"></i>';
@@ -343,12 +175,9 @@ async function pairNow() {
     if (data.success) {
       codeDisplay.textContent = data.code;
       codeBox.classList.add('show');
-    } else {
-      alert("Error: " + data.error);
-    }
-  } catch (e) {
-    alert("Failed to connect to server.");
-  } finally {
+    } else { alert("Error: " + data.error); }
+  } catch (e) { alert("Failed to connect to server."); } 
+  finally {
     btn.disabled = false;
     btn.innerHTML = 'Generate Pairing Code <i class="fa-solid fa-arrow-right"></i>';
   }
